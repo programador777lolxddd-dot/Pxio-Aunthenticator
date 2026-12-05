@@ -14,6 +14,9 @@ import com.example.totp.OtpAuthParseResult
 import com.example.totp.OtpAuthUriParser
 import com.example.totp.TotpAlgorithm
 import com.example.totp.TotpGenerator
+import com.example.update.AvailableUpdate
+import com.example.update.UpdateCheckResult
+import com.example.update.UpdateChecker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,6 +71,12 @@ class MainViewModel @JvmOverloads constructor(
 
   private val _prefsLoaded = MutableStateFlow(false)
   val prefsLoaded: StateFlow<Boolean> = _prefsLoaded
+
+  private val _availableUpdate = MutableStateFlow<AvailableUpdate?>(null)
+  val availableUpdate: StateFlow<AvailableUpdate?> = _availableUpdate
+
+  private val _isCheckingUpdate = MutableStateFlow(false)
+  val isCheckingUpdate: StateFlow<Boolean> = _isCheckingUpdate
 
   private val _events = MutableSharedFlow<String>()
   val events = _events.asSharedFlow()
@@ -169,6 +178,33 @@ class MainViewModel @JvmOverloads constructor(
         delay(100L)
       }
     }
+    checkForUpdates(manual = false)
+  }
+
+  fun checkForUpdates(manual: Boolean) {
+    if (_isCheckingUpdate.value) return
+    viewModelScope.launch {
+      _isCheckingUpdate.value = true
+      try {
+        when (val result = UpdateChecker.checkLatestRelease()) {
+          is UpdateCheckResult.UpdateAvailable -> {
+            _availableUpdate.value = result.update
+          }
+          UpdateCheckResult.UpToDate -> {
+            if (manual) emitMessage("Pxio Auntenticator ya está actualizado")
+          }
+          UpdateCheckResult.OfflineOrUnavailable -> {
+            if (manual) emitMessage("No se pudo comprobar si hay actualizaciones")
+          }
+        }
+      } finally {
+        _isCheckingUpdate.value = false
+      }
+    }
+  }
+
+  fun dismissUpdateBanner() {
+    _availableUpdate.value = null
   }
 
   fun setSearchQuery(query: String) {

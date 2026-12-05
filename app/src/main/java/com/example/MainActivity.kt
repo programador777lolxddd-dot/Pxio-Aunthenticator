@@ -32,8 +32,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +48,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -321,6 +325,9 @@ private fun PxioAppShell(
   val backStackEntry by navController.currentBackStackEntryAsState()
   val currentDestination = backStackEntry?.destination
 
+  val availableUpdate by viewModel.availableUpdate.collectAsStateWithLifecycle()
+  val isCheckingUpdate by viewModel.isCheckingUpdate.collectAsStateWithLifecycle()
+
   var showAddMethodPicker by remember { mutableStateOf(false) }
   var showManualAddSheet by remember { mutableStateOf(false) }
   var editingAccount by remember { mutableStateOf<TotpAccountEntity?>(null) }
@@ -588,6 +595,8 @@ private fun PxioAppShell(
               preferences = preferences,
               accountCount = accountCount,
               canUseSystemAuth = canUseSystemAuth,
+              isCheckingUpdate = isCheckingUpdate,
+              availableUpdate = availableUpdate,
               onToggleBlockScreenshots = viewModel::setBlockScreenshots,
               onToggleHideCodes = viewModel::setHideCodesUntilTapped,
               onToggleNextCodePreview = viewModel::setShowNextCodePreview,
@@ -603,6 +612,14 @@ private fun PxioAppShell(
               onImportBackup = {
                 onLaunchExternalFlow()
                 importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+              },
+              onCheckForUpdates = { viewModel.checkForUpdates(manual = true) },
+              onOpenUpdateUrl = { url ->
+                runCatching {
+                  context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }.onFailure {
+                  viewModel.emitMessage("No se pudo abrir el enlace de actualización.")
+                }
               },
             )
           }
@@ -674,6 +691,52 @@ private fun PxioAppShell(
       onConfirmDelete = {
         viewModel.deleteAccount(account)
         deletingAccount = null
+      },
+    )
+  }
+
+  availableUpdate?.let { update ->
+    AlertDialog(
+      onDismissRequest = viewModel::dismissUpdateBanner,
+      icon = {
+        Icon(
+          imageVector = Icons.Filled.SystemUpdate,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+        )
+      },
+      title = {
+        Text("Actualización disponible (${update.versionTag})")
+      },
+      text = {
+        Text(
+          text = if (update.notes.isNotBlank()) {
+            "Hay una nueva versión de Pxio Auntenticator lista para descargar.\n\n${update.notes.take(280)}"
+          } else {
+            "Hay una nueva versión de Pxio Auntenticator lista para descargar desde GitHub Releases."
+          },
+          style = MaterialTheme.typography.bodyMedium,
+        )
+      },
+      confirmButton = {
+        Button(
+          onClick = {
+            viewModel.dismissUpdateBanner()
+            runCatching {
+              context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.actionUrl)))
+            }.onFailure {
+              viewModel.emitMessage("No se pudo abrir el enlace de actualización.")
+            }
+          },
+          modifier = Modifier.testTag("update_confirm_button"),
+        ) {
+          Text("Actualizar")
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = viewModel::dismissUpdateBanner) {
+          Text("Más tarde")
+        }
       },
     )
   }

@@ -26,11 +26,13 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Pin
 import androidx.compose.material.icons.filled.ScreenshotMonitor
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,15 +56,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.data.ThemeMode
 import com.example.data.VaultPreferences
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.update.AvailableUpdate
 
 @Composable
 fun SettingsScreen(
   preferences: VaultPreferences,
   accountCount: Int,
   canUseSystemAuth: Boolean,
+  isCheckingUpdate: Boolean,
+  availableUpdate: AvailableUpdate?,
   onToggleBlockScreenshots: (Boolean) -> Unit,
   onToggleHideCodes: (Boolean) -> Unit,
   onToggleNextCodePreview: (Boolean) -> Unit,
@@ -73,6 +79,8 @@ fun SettingsScreen(
   onThemeModeChange: (ThemeMode) -> Unit,
   onExportBackup: () -> Unit,
   onImportBackup: () -> Unit,
+  onCheckForUpdates: () -> Unit,
+  onOpenUpdateUrl: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var showPinSetupDialog by remember { mutableStateOf(false) }
@@ -264,6 +272,69 @@ fun SettingsScreen(
             Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
             Text("Importar", maxLines = 1)
+          }
+        }
+      }
+
+      // Updates card
+      SettingsSectionCard(title = "Actualizaciones") {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = "Versión instalada: v${BuildConfig.VERSION_NAME}",
+              style = MaterialTheme.typography.titleSmall,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+              text = if (availableUpdate != null) {
+                "Nueva versión ${availableUpdate.versionTag} disponible"
+              } else {
+                "Verifica lanzamientos oficiales en GitHub"
+              },
+              style = MaterialTheme.typography.bodySmall,
+              color = if (availableUpdate != null) {
+                MaterialTheme.colorScheme.primary
+              } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+              },
+            )
+          }
+          if (isCheckingUpdate) {
+            CircularProgressIndicator(
+              modifier = Modifier.size(22.dp),
+              strokeWidth = 2.5.dp,
+            )
+          }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        if (availableUpdate != null) {
+          Button(
+            onClick = { onOpenUpdateUrl(availableUpdate.actionUrl) },
+            modifier = Modifier
+              .fillMaxWidth()
+              .heightIn(min = 48.dp)
+              .testTag("settings_update_button"),
+          ) {
+            Icon(Icons.Filled.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Actualizar a ${availableUpdate.versionTag}")
+          }
+        } else {
+          OutlinedButton(
+            onClick = onCheckForUpdates,
+            enabled = !isCheckingUpdate,
+            modifier = Modifier
+              .fillMaxWidth()
+              .heightIn(min = 48.dp)
+              .testTag("check_updates_button"),
+          ) {
+            Icon(Icons.Filled.SystemUpdate, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Buscar actualizaciones")
           }
         }
       }
