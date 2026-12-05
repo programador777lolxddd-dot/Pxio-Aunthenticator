@@ -1,0 +1,6 @@
+{
+  "name": "Pxio Autenticator",
+  "description": "Autenticador TOTP seguro con generación de códigos en tiempo real, escáner QR y respaldo sincronizado en la nube.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
