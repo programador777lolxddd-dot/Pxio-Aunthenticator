@@ -1,0 +1,10 @@
+Pxio Auntenticator es un autenticador de verificación en dos pasos (2FA) basado en estándares abiertos TOTP (RFC 6238), diseñado para funcionar completamente sin conexión y mantener tus secretos bajo tu control.
+
+Características principales:
+• Códigos TOTP en tiempo real compatibles con SHA-1, SHA-256 y SHA-512, de 6 a 8 dígitos y periodos configurables.
+• Escaneo de códigos QR mediante cámara (CameraX + ZXing Apache 2.0) o importación desde imágenes con el Selector de fotos de Android sin permisos amplios de almacenamiento.
+• Entrada manual de cuentas, edición, visualización de código QR individual y copiado rápido al portapapeles.
+• Protección de acceso al iniciar o reanudar la aplicación con biometría, bloqueo del dispositivo o PIN personalizado de 4 dígitos.
+• Bloqueo de capturas de pantalla y grabación (FLAG_SECURE) activado de forma predeterminada y configurable.
+• Respaldo local mediante importación y exportación en formato JSON o enlaces estándar otpauth://.
+• Verificación opcional de nuevas versiones en GitHub Releases con apertura segura en el navegador.

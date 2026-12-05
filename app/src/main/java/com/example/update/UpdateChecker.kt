@@ -1,6 +1,6 @@
 package com.example.update
 
-import com.example.BuildConfig
+import top.pxio.authenticator.BuildConfig
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.Dispatchers

@@ -1,0 +1,5 @@
+Version 1.3 for F-Droid compliance:
+• Replaced ML Kit with open-source ZXing (Apache 2.0) for camera and image QR decoding.
+• Updated application ID and namespace to top.pxio.authenticator.
+• Added distributionSha256Sum verification to gradle-wrapper.properties.
+• Added Fastlane metadata structure.

@@ -1,0 +1,10 @@
+Pxio Auntenticator is an offline-first two-factor authentication (2FA) vault built on open TOTP standards (RFC 6238), keeping all tokens stored locally on your device.
+
+Key features:
+• Real-time TOTP generation supporting SHA-1, SHA-256, and SHA-512, 6 to 8 digits, and custom time periods.
+• Open-source QR code scanning powered by CameraX and ZXing (Apache 2.0), plus QR image import via Android Photo Picker without broad storage permissions.
+• Manual account setup, editing, per-account QR code display, and quick clipboard copy.
+• App lock on launch and resume supporting device biometrics/credentials or a custom 4-digit PIN.
+• Screenshot and screen-recording protection (FLAG_SECURE) enabled by default and toggleable in Security settings.
+• Local JSON and standard otpauth:// backup import and export.
+• Optional GitHub Releases update check opening the release page directly in your browser.

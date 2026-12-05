@@ -55,7 +55,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.R
+import top.pxio.authenticator.R
 import com.example.data.TotpAccountEntity
 import com.example.ui.TotpCodeItem
 import com.example.ui.VaultFilter

@@ -1,0 +1,1 @@
+Initial release of Pxio Auntenticator with local TOTP vault, QR scanning, biometric lock, and screenshot protection.

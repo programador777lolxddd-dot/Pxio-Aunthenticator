@@ -1,0 +1,1 @@
+Fixed startup loading deadlock with skeleton shimmer, refined Security screen layout, and added release update checker.

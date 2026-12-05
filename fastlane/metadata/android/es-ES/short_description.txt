@@ -1,0 +1,1 @@
+Autenticador TOTP 2FA local, privado y con escaneo QR de código abierto.

@@ -8,8 +8,6 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.OptIn
-import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
@@ -76,13 +74,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.common.InputImage
+import com.example.totp.QrCodeDecoder
 import java.util.concurrent.Executors
 
-@OptIn(ExperimentalGetImage::class)
 @Composable
 fun QrScannerScreen(
   onBack: () -> Unit,
@@ -132,12 +126,7 @@ fun QrScannerScreen(
   ) {
     if (hasCameraPermission) {
       val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
-      val scanner = remember {
-        val options = BarcodeScannerOptions.Builder()
-          .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
-          .build()
-        BarcodeScanning.getClient(options)
-      }
+      val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
 
       val cameraController = remember {
         LifecycleCameraController(context).apply {
@@ -148,28 +137,29 @@ fun QrScannerScreen(
       DisposableEffect(lifecycleOwner) {
         cameraController.bindToLifecycle(lifecycleOwner)
         cameraController.setImageAnalysisAnalyzer(analysisExecutor) { imageProxy ->
-          val mediaImage = imageProxy.image
-          if (mediaImage != null && !hasProcessedCode) {
-            val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
-            scanner.process(image)
-              .addOnSuccessListener { barcodes ->
-                val rawValue = barcodes.firstOrNull { !it.rawValue.isNullOrBlank() }?.rawValue
-                if (rawValue != null && !hasProcessedCode) {
+          try {
+            if (!hasProcessedCode) {
+              val plane = imageProxy.planes.firstOrNull()
+              if (plane != null) {
+                val decoded = QrCodeDecoder.decodeFromYPlane(
+                  yBuffer = plane.buffer,
+                  width = imageProxy.width,
+                  height = imageProxy.height,
+                  rowStride = plane.rowStride,
+                )
+                if (!decoded.isNullOrBlank() && !hasProcessedCode) {
                   hasProcessedCode = true
-                  onQrScanned(rawValue)
+                  mainExecutor.execute { onQrScanned(decoded) }
                 }
               }
-              .addOnCompleteListener {
-                imageProxy.close()
-              }
-          } else {
+            }
+          } finally {
             imageProxy.close()
           }
         }
         onDispose {
           cameraController.clearImageAnalysisAnalyzer()
           cameraController.unbind()
-          scanner.close()
           analysisExecutor.shutdown()
         }
       }

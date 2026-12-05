@@ -74,6 +74,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.data.TotpAccountEntity
+import com.example.totp.QrCodeDecoder
 import com.example.ui.MainViewModel
 import com.example.ui.TotpCodeItem
 import com.example.ui.components.AccountDetailDialog
@@ -86,12 +87,9 @@ import com.example.ui.screens.QrScannerScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.VaultScreen
 import com.example.ui.theme.PxioAuntenticatorTheme
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.common.InputImage
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import top.pxio.authenticator.R
 
 @Serializable
 object VaultRoute
@@ -344,34 +342,22 @@ private fun PxioAppShell(
     contract = ActivityResultContracts.PickVisualMedia(),
   ) { uri: Uri? ->
     if (uri != null) {
-      runCatching {
-        val image = InputImage.fromFilePath(context, uri)
-        val options = BarcodeScannerOptions.Builder()
-          .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
-          .build()
-        BarcodeScanning.getClient(options).process(image)
-          .addOnSuccessListener { barcodes ->
-            val raw = barcodes.firstOrNull { !it.rawValue.isNullOrBlank() }?.rawValue
-            if (raw == null) {
-              viewModel.emitMessage("No se detectó ningún código QR válido en la imagen.")
-            } else {
-              viewModel.importFromOtpAuthUri(
-                rawUri = raw,
-                onSuccess = { issuer ->
-                  viewModel.emitMessage("Cuenta $issuer agregada desde imagen QR")
-                  if (currentDestination?.hasRoute<ScannerRoute>() == true) {
-                    navController.popBackStack()
-                  }
-                },
-                onError = { msg -> viewModel.emitMessage(msg) },
-              )
-            }
-          }
-          .addOnFailureListener {
-            viewModel.emitMessage("No se pudo analizar la imagen seleccionada.")
-          }
-      }.onFailure {
-        viewModel.emitMessage("Error al abrir la imagen.")
+      scope.launch {
+        val raw = QrCodeDecoder.decodeFromUri(context, uri)
+        if (raw.isNullOrBlank()) {
+          viewModel.emitMessage("No se detectó ningún código QR válido en la imagen.")
+        } else {
+          viewModel.importFromOtpAuthUri(
+            rawUri = raw,
+            onSuccess = { issuer ->
+              viewModel.emitMessage("Cuenta $issuer agregada desde imagen QR")
+              if (currentDestination?.hasRoute<ScannerRoute>() == true) {
+                navController.popBackStack()
+              }
+            },
+            onError = { msg -> viewModel.emitMessage(msg) },
+          )
+        }
       }
     }
   }

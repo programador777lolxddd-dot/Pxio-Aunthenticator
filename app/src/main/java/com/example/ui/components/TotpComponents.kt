@@ -66,7 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
+import top.pxio.authenticator.R
 import com.example.ui.TotpCodeItem
 import com.example.ui.theme.IssuerBadgeColors
 import com.example.ui.theme.JetBrainsMonoFontFamily

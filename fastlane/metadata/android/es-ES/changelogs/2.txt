@@ -1,0 +1,1 @@
+Correcciones de carga inicial con esqueleto animado, ajuste de diseño en Seguridad y comprobador de actualizaciones.

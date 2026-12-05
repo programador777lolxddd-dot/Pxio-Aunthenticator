@@ -1,0 +1,5 @@
+Versión 1.3 para compatibilidad con F-Droid:
+• Sustitución de ML Kit por ZXing (código abierto Apache 2.0) para escaneo QR con cámara y galería.
+• Identificador de aplicación propio: top.pxio.authenticator.
+• Verificación SHA-256 añadida en gradle-wrapper.properties.
+• Metadatos Fastlane incluidos en el repositorio.

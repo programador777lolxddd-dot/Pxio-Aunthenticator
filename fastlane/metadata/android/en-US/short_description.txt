@@ -1,0 +1,1 @@
+Offline TOTP 2FA authenticator with biometric lock and ZXing QR scanner.
