@@ -1,0 +1,33 @@
+name: Publish APK v1.0
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PXIO-APK
+          run-id: '47471349162'
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Verify release artifact
+        run: |
+          test -f dist/PXIO-release.apk
+          sha256sum -c dist/SHA256SUMS.txt
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v1.0 dist/PXIO-release.apk dist/SHA256SUMS.txt --target 80017f5dac5d9d2037834e98ab5fb71b2e289eaa --title "PXIO Aunthenticator v1.0" --notes "Primera versión de PXIO Aunthenticator para Android. APK firmado y checksum SHA-256 incluidos."
