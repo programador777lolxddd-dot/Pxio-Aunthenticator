@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -81,11 +82,18 @@ class MainViewModel @JvmOverloads constructor(
   private val _events = MutableSharedFlow<String>()
   val events = _events.asSharedFlow()
 
-  val preferences: StateFlow<VaultPreferences> = prefsRepository.preferences.stateIn(
-    scope = viewModelScope,
-    started = SharingStarted.Eagerly,
-    initialValue = VaultPreferences(),
-  )
+  val preferences: StateFlow<VaultPreferences> = prefsRepository.preferences
+    .onEach { prefs ->
+      if (_isUnlocked.value == null) {
+        _isUnlocked.value = !prefs.biometricLockEnabled
+      }
+      _prefsLoaded.value = true
+    }
+    .stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.Eagerly,
+      initialValue = VaultPreferences(),
+    )
 
   val accountCount: StateFlow<Int> = repository.accounts
     .map { it.size }
@@ -111,11 +119,6 @@ class MainViewModel @JvmOverloads constructor(
     val now = values[4] as Long
     @Suppress("UNCHECKED_CAST")
     val revealed = values[5] as Set<Long>
-
-    _prefsLoaded.value = true
-    if (_isUnlocked.value == null) {
-      _isUnlocked.value = !prefs.biometricLockEnabled
-    }
 
     val filtered = accounts.filter { account ->
       val matchesFilter = filter == VaultFilter.ALL || account.isPinned

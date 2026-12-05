@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,6 +62,7 @@ import com.example.ui.VaultFilter
 import com.example.ui.VaultUiState
 import com.example.ui.components.PxioTopBar
 import com.example.ui.components.TotpAccountCard
+import com.example.ui.components.VaultSkeletonList
 
 @Composable
 fun VaultScreen(
@@ -89,12 +89,10 @@ fun VaultScreen(
     PxioTopBar(accountCount = uiState.totalAccountsCount)
 
     if (!uiState.isLoaded) {
-      Box(
+      VaultSkeletonList(
+        includeTopBar = false,
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-      ) {
-        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-      }
+      )
       return
     }
 

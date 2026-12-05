@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -81,6 +80,7 @@ import com.example.ui.components.AccountDetailDialog
 import com.example.ui.components.AddEditAccountSheet
 import com.example.ui.components.AddMethodPickerSheet
 import com.example.ui.components.DeleteAccountConfirmDialog
+import com.example.ui.components.VaultSkeletonList
 import com.example.ui.screens.LockScreen
 import com.example.ui.screens.QrScannerScreen
 import com.example.ui.screens.SettingsScreen
@@ -167,14 +167,13 @@ class MainActivity : FragmentActivity() {
 
       PxioAuntenticatorTheme(themeMode = preferences.themeMode) {
         if (!prefsLoaded) {
-          Box(
+          VaultSkeletonList(
+            includeTopBar = true,
             modifier = Modifier
               .fillMaxSize()
-              .background(MaterialTheme.colorScheme.background),
-            contentAlignment = Alignment.Center,
-          ) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-          }
+              .background(MaterialTheme.colorScheme.background)
+              .padding(top = 24.dp),
+          )
         } else {
           val shouldShowLock = preferences.biometricLockEnabled && isUnlocked != true
           if (shouldShowLock) {

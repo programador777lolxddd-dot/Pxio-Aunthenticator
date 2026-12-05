@@ -510,3 +510,182 @@ fun TotpAccountCard(
     }
   }
 }
+
+@Composable
+fun VaultSkeletonList(
+  includeTopBar: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  val transition = rememberInfiniteTransition(label = "skeletonShimmer")
+  val shimmerTranslate by transition.animateFloat(
+    initialValue = -400f,
+    targetValue = 1200f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(durationMillis = 1250, easing = FastOutSlowInEasing),
+      repeatMode = RepeatMode.Restart,
+    ),
+    label = "shimmerX",
+  )
+
+  val baseColor = MaterialTheme.colorScheme.surfaceContainerHigh
+  val highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest
+  val shimmerBrush = Brush.linearGradient(
+    colors = listOf(baseColor, highlightColor, baseColor),
+    start = androidx.compose.ui.geometry.Offset(shimmerTranslate, 0f),
+    end = androidx.compose.ui.geometry.Offset(shimmerTranslate + 320f, 180f),
+  )
+
+  Column(
+    modifier = modifier
+      .fillMaxSize()
+      .background(MaterialTheme.colorScheme.background),
+  ) {
+    if (includeTopBar) {
+      Row(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Box(
+            modifier = Modifier
+              .size(54.dp)
+              .clip(RoundedCornerShape(16.dp))
+              .background(shimmerBrush),
+          )
+          Spacer(modifier = Modifier.width(12.dp))
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+              modifier = Modifier
+                .width(156.dp)
+                .height(18.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(shimmerBrush),
+            )
+            Box(
+              modifier = Modifier
+                .width(104.dp)
+                .height(12.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(shimmerBrush),
+            )
+          }
+        }
+        Box(
+          modifier = Modifier
+            .width(64.dp)
+            .height(26.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(shimmerBrush),
+        )
+      }
+    }
+
+    // Search bar skeleton
+    Box(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 20.dp)
+        .height(52.dp)
+        .clip(MaterialTheme.shapes.large)
+        .background(shimmerBrush),
+    )
+
+    // Filter chips skeleton
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 20.dp, vertical = 12.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Box(
+        modifier = Modifier
+          .width(74.dp)
+          .height(32.dp)
+          .clip(RoundedCornerShape(10.dp))
+          .background(shimmerBrush),
+      )
+      Box(
+        modifier = Modifier
+          .width(80.dp)
+          .height(32.dp)
+          .clip(RoundedCornerShape(10.dp))
+          .background(shimmerBrush),
+      )
+    }
+
+    // TOTP card skeletons
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 20.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      repeat(3) {
+        Surface(
+          modifier = Modifier.fillMaxWidth(),
+          shape = MaterialTheme.shapes.large,
+          color = MaterialTheme.colorScheme.surfaceContainerLow,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+          Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Box(
+                modifier = Modifier
+                  .size(44.dp)
+                  .clip(RoundedCornerShape(14.dp))
+                  .background(shimmerBrush),
+              )
+              Spacer(modifier = Modifier.width(12.dp))
+              Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+              ) {
+                Box(
+                  modifier = Modifier
+                    .width(120.dp)
+                    .height(16.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(shimmerBrush),
+                )
+                Box(
+                  modifier = Modifier
+                    .width(170.dp)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(shimmerBrush),
+                )
+              }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Box(
+                modifier = Modifier
+                  .width(148.dp)
+                  .height(32.dp)
+                  .clip(RoundedCornerShape(8.dp))
+                  .background(shimmerBrush),
+              )
+              Box(
+                modifier = Modifier
+                  .size(46.dp)
+                  .clip(CircleShape)
+                  .background(shimmerBrush),
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
