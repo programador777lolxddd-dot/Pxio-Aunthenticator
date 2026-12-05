@@ -1,0 +1,33 @@
+name: Publish PXIO Authenticator v1.3
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v1.3.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PXIO-APK
+          run-id: 47540210637
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd dist
+          test -f PXIO-release.apk
+          sha256sum -c SHA256SUMS
+          if gh release view v1.3 >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 1
+          fi
+          gh release create v1.3 PXIO-release.apk SHA256SUMS --target 528b04b9579f8c4997dc5e5e5244ed354a926353 --title "PXIO Authenticator 1.3" --notes "Version 1.3. Signed Android APK and SHA-256 checksums."
