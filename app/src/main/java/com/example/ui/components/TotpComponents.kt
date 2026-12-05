@@ -112,8 +112,7 @@ fun PxioGlassShieldLogo(
       contentScale = ContentScale.Crop,
       modifier = Modifier
         .fillMaxSize()
-        .padding(2.dp)
-        .clip(RoundedCornerShape((cornerRadius - 2.dp).coerceAtLeast(4.dp))),
+        .clip(shape),
     )
     // Top-left glass specular sheen overlay
     Box(
@@ -146,8 +145,8 @@ fun PxioTopBar(
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       PxioGlassShieldLogo(
-        size = 44.dp,
-        cornerRadius = 14.dp,
+        size = 54.dp,
+        cornerRadius = 16.dp,
       )
       Spacer(modifier = Modifier.width(12.dp))
       Column {

@@ -15,6 +15,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -113,8 +116,8 @@ class MainActivity : FragmentActivity() {
 
     setContent {
       val viewModel: MainViewModel = viewModel()
-      val uiState by viewModel.uiState.collectAsStateWithLifecycle()
       val preferences by viewModel.preferences.collectAsStateWithLifecycle()
+      val accountCount by viewModel.accountCount.collectAsStateWithLifecycle()
       val isUnlocked by viewModel.isUnlocked.collectAsStateWithLifecycle()
       val prefsLoaded by viewModel.prefsLoaded.collectAsStateWithLifecycle()
       val lifecycleOwner = LocalLifecycleOwner.current
@@ -221,7 +224,9 @@ class MainActivity : FragmentActivity() {
         } else {
           PxioAppShell(
             viewModel = viewModel,
-            uiState = uiState,
+            preferences = preferences,
+            accountCount = accountCount,
+            canUseSystemAuth = canUseSystemAuth,
             onLaunchExternalFlow = ::suppressAutoLockForExternalFlow,
           )
         }
@@ -304,7 +309,9 @@ class MainActivity : FragmentActivity() {
 @Composable
 private fun PxioAppShell(
   viewModel: MainViewModel,
-  uiState: com.example.ui.VaultUiState,
+  preferences: com.example.data.VaultPreferences,
+  accountCount: Int,
+  canUseSystemAuth: Boolean,
   onLaunchExternalFlow: () -> Unit,
 ) {
   val context = LocalContext.current
@@ -520,11 +527,16 @@ private fun PxioAppShell(
         NavHost(
           navController = navController,
           startDestination = VaultRoute,
+          enterTransition = { fadeIn(animationSpec = tween(140)) },
+          exitTransition = { fadeOut(animationSpec = tween(100)) },
+          popEnterTransition = { fadeIn(animationSpec = tween(140)) },
+          popExitTransition = { fadeOut(animationSpec = tween(100)) },
           modifier = Modifier.padding(innerPadding),
         ) {
           composable<VaultRoute> {
+            val vaultUiState by viewModel.uiState.collectAsStateWithLifecycle()
             VaultScreen(
-              uiState = uiState,
+              uiState = vaultUiState,
               onSearchQueryChange = viewModel::setSearchQuery,
               onFilterChange = viewModel::setFilter,
               onRevealAccount = viewModel::revealAccountTemporarily,
@@ -573,8 +585,9 @@ private fun PxioAppShell(
 
           composable<SettingsRoute> {
             SettingsScreen(
-              preferences = uiState.preferences,
-              accountCount = uiState.totalAccountsCount,
+              preferences = preferences,
+              accountCount = accountCount,
+              canUseSystemAuth = canUseSystemAuth,
               onToggleBlockScreenshots = viewModel::setBlockScreenshots,
               onToggleHideCodes = viewModel::setHideCodesUntilTapped,
               onToggleNextCodePreview = viewModel::setShowNextCodePreview,
@@ -645,7 +658,8 @@ private fun PxioAppShell(
   }
 
   detailItem?.let { current ->
-    val liveItem = uiState.items.firstOrNull { it.entity.id == current.entity.id } ?: current
+    val vaultUiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val liveItem = vaultUiState.items.firstOrNull { it.entity.id == current.entity.id } ?: current
     AccountDetailDialog(
       item = liveItem,
       onDismiss = { detailItem = null },

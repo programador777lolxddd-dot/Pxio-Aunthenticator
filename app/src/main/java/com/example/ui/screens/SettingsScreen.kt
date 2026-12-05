@@ -1,17 +1,16 @@
 package com.example.ui.screens
 
-import android.app.KeyguardManager
-import android.content.Context
-import androidx.biometric.BiometricManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,10 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.ThemeMode
 import com.example.data.VaultPreferences
@@ -63,6 +62,7 @@ import com.example.ui.theme.JetBrainsMonoFontFamily
 fun SettingsScreen(
   preferences: VaultPreferences,
   accountCount: Int,
+  canUseSystemAuth: Boolean,
   onToggleBlockScreenshots: (Boolean) -> Unit,
   onToggleHideCodes: (Boolean) -> Unit,
   onToggleNextCodePreview: (Boolean) -> Unit,
@@ -75,17 +75,6 @@ fun SettingsScreen(
   onImportBackup: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val context = LocalContext.current
-  val canUseSystemAuth = remember(context) {
-    val manager = BiometricManager.from(context)
-    val biometricResult = manager.canAuthenticate(
-      BiometricManager.Authenticators.BIOMETRIC_WEAK or
-        BiometricManager.Authenticators.DEVICE_CREDENTIAL
-    )
-    val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
-    biometricResult == BiometricManager.BIOMETRIC_SUCCESS || (keyguard?.isDeviceSecure == true)
-  }
-
   var showPinSetupDialog by remember { mutableStateOf(false) }
 
   Box(
@@ -141,25 +130,35 @@ fun SettingsScreen(
         ) {
           OutlinedButton(
             onClick = { showPinSetupDialog = true },
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
             modifier = Modifier
               .weight(1f)
-              .height(44.dp)
+              .heightIn(min = 48.dp)
               .testTag("manage_pin_button"),
           ) {
             Icon(Icons.Filled.Pin, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text(if (preferences.hasAppPin) "Cambiar PIN" else "Definir PIN de Pxio")
+            Text(
+              text = if (preferences.hasAppPin) "Cambiar PIN" else "Definir PIN",
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
           }
           if (preferences.biometricLockEnabled) {
             OutlinedButton(
               onClick = onLockNow,
+              contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
               modifier = Modifier
-                .height(44.dp)
+                .heightIn(min = 48.dp)
                 .testTag("lock_now_button"),
             ) {
               Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
               Spacer(modifier = Modifier.width(6.dp))
-              Text("Bloquear")
+              Text(
+                text = "Bloquear",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
             }
           }
         }
@@ -222,7 +221,7 @@ fun SettingsScreen(
             FilterChip(
               selected = preferences.themeMode == mode,
               onClick = { onThemeModeChange(mode) },
-              label = { Text(mode.label) },
+              label = { Text(mode.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
               modifier = Modifier
                 .weight(1f)
                 .testTag("theme_${mode.name.lowercase()}"),
@@ -248,23 +247,23 @@ fun SettingsScreen(
             enabled = accountCount > 0,
             modifier = Modifier
               .weight(1f)
-              .height(48.dp)
+              .heightIn(min = 48.dp)
               .testTag("export_backup_button"),
           ) {
             Icon(Icons.Filled.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Exportar")
+            Text("Exportar", maxLines = 1)
           }
           OutlinedButton(
             onClick = onImportBackup,
             modifier = Modifier
               .weight(1f)
-              .height(48.dp)
+              .heightIn(min = 48.dp)
               .testTag("import_backup_button"),
           ) {
             Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Importar")
+            Text("Importar", maxLines = 1)
           }
         }
       }

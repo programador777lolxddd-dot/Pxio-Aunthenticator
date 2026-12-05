@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -76,6 +77,14 @@ class MainViewModel @JvmOverloads constructor(
     started = SharingStarted.Eagerly,
     initialValue = VaultPreferences(),
   )
+
+  val accountCount: StateFlow<Int> = repository.accounts
+    .map { it.size }
+    .stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.WhileSubscribed(5000),
+      initialValue = 0,
+    )
 
   val uiState: StateFlow<VaultUiState> = combine(
     repository.accounts,

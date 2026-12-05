@@ -109,8 +109,8 @@ fun LockScreen(
       verticalArrangement = Arrangement.Center,
     ) {
       PxioGlassShieldLogo(
-        size = 86.dp,
-        cornerRadius = 26.dp,
+        size = 108.dp,
+        cornerRadius = 30.dp,
       )
 
       Spacer(modifier = Modifier.height(18.dp))
