@@ -25,6 +25,7 @@ jobs:
           set -euo pipefail
           cd dist
           test -f PXIO-release.apk
+          sha256sum PXIO-release.apk > SHA256SUMS
           sha256sum -c SHA256SUMS
           if gh release view v1.3 >/dev/null 2>&1; then
             echo "Release already exists; refusing to overwrite."
