@@ -103,7 +103,7 @@ private val PxioShapes = Shapes(
 )
 
 @Composable
-fun PxioAutenticatorTheme(
+fun PxioAuntenticatorTheme(
   themeMode: ThemeMode = ThemeMode.DARK,
   content: @Composable () -> Unit,
 ) {

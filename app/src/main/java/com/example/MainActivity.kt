@@ -78,7 +78,7 @@ import com.example.ui.screens.LockScreen
 import com.example.ui.screens.QrScannerScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.VaultScreen
-import com.example.ui.theme.PxioAutenticatorTheme
+import com.example.ui.theme.PxioAuntenticatorTheme
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -158,7 +158,7 @@ class MainActivity : FragmentActivity() {
         }
       }
 
-      PxioAutenticatorTheme(themeMode = preferences.themeMode) {
+      PxioAuntenticatorTheme(themeMode = preferences.themeMode) {
         if (!prefsLoaded) {
           Box(
             modifier = Modifier
@@ -585,7 +585,7 @@ private fun PxioAppShell(
               onThemeModeChange = viewModel::setThemeMode,
               onExportBackup = {
                 onLaunchExternalFlow()
-                exportLauncher.launch("pxio_autenticator_respaldo.json")
+                exportLauncher.launch("pxio_auntenticator_respaldo.json")
               },
               onImportBackup = {
                 onLaunchExternalFlow()

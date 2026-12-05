@@ -107,7 +107,7 @@ fun SettingsScreen(
           color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
-          text = "Configura la protección local y respaldos de Pxio Autenticator",
+          text = "Configura la protección local y respaldos de Pxio Auntenticator",
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -288,7 +288,7 @@ fun SettingsScreen(
           )
           Spacer(modifier = Modifier.width(12.dp))
           Text(
-            text = "Pxio Autenticator • Motor RFC 6238 (SHA-1, SHA-256, SHA-512)",
+            text = "Pxio Auntenticator • Motor RFC 6238 (SHA-1, SHA-256, SHA-512)",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
           )

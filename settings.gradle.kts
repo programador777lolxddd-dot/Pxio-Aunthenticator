@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Pxio Autenticator"
+rootProject.name = "Pxio Auntenticator"
 
 include(":app")

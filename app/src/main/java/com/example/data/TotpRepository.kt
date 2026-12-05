@@ -24,7 +24,7 @@ data class TotpBackupAccount(
 
 @Serializable
 data class TotpBackupPayload(
-  val app: String = "Pxio Autenticator",
+  val app: String = "Pxio Auntenticator",
   val version: Int = 1,
   val exportedAt: Long = System.currentTimeMillis(),
   val accounts: List<TotpBackupAccount>,

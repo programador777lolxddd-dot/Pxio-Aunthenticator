@@ -10,7 +10,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,10 +57,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -67,6 +72,65 @@ import com.example.ui.theme.IssuerBadgeColors
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalPxioExtendedColors
 import com.example.ui.theme.SpaceGroteskFontFamily
+
+@Composable
+fun PxioGlassShieldLogo(
+  size: Dp = 44.dp,
+  cornerRadius: Dp = 14.dp,
+  modifier: Modifier = Modifier,
+) {
+  val shape = RoundedCornerShape(cornerRadius)
+  Box(
+    modifier = modifier
+      .size(size)
+      .clip(shape)
+      .background(
+        Brush.linearGradient(
+          colors = listOf(
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+            MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f),
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
+          )
+        )
+      )
+      .border(
+        width = 1.dp,
+        brush = Brush.linearGradient(
+          colors = listOf(
+            Color.White.copy(alpha = 0.36f),
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+            MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f),
+          )
+        ),
+        shape = shape,
+      ),
+    contentAlignment = Alignment.Center,
+  ) {
+    Image(
+      painter = painterResource(id = R.drawable.img_pxio_shield_logo),
+      contentDescription = "Logo escudo de Pxio Auntenticator",
+      contentScale = ContentScale.Crop,
+      modifier = Modifier
+        .fillMaxSize()
+        .padding(2.dp)
+        .clip(RoundedCornerShape((cornerRadius - 2.dp).coerceAtLeast(4.dp))),
+    )
+    // Top-left glass specular sheen overlay
+    Box(
+      modifier = Modifier
+        .fillMaxSize()
+        .background(
+          Brush.linearGradient(
+            colors = listOf(
+              Color.White.copy(alpha = 0.16f),
+              Color.Transparent,
+              Color.Transparent,
+            )
+          )
+        ),
+    )
+  }
+}
 
 @Composable
 fun PxioTopBar(
@@ -81,27 +145,10 @@ fun PxioTopBar(
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-      Box(
-        modifier = Modifier
-          .size(40.dp)
-          .clip(RoundedCornerShape(12.dp))
-          .background(
-            Brush.linearGradient(
-              colors = listOf(
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
-                MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f),
-              )
-            )
-          ),
-        contentAlignment = Alignment.Center,
-      ) {
-        Icon(
-          imageVector = Icons.Filled.Shield,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(22.dp),
-        )
-      }
+      PxioGlassShieldLogo(
+        size = 44.dp,
+        cornerRadius = 14.dp,
+      )
       Spacer(modifier = Modifier.width(12.dp))
       Column {
         Text(
@@ -281,14 +328,24 @@ fun TotpAccountCard(
       .clip(MaterialTheme.shapes.large)
       .clickable(onClick = onCopyOrReveal),
     shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.90f),
     tonalElevation = 2.dp,
     border = BorderStroke(
       width = 1.dp,
-      color = if (item.entity.isPinned) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+      brush = if (item.entity.isPinned) {
+        Brush.linearGradient(
+          colors = listOf(
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+            MaterialTheme.colorScheme.secondary.copy(alpha = 0.30f),
+          )
+        )
       } else {
-        extended.cardBorder
+        Brush.linearGradient(
+          colors = listOf(
+            Color.White.copy(alpha = 0.14f),
+            extended.cardBorder,
+          )
+        )
       },
     ),
   ) {

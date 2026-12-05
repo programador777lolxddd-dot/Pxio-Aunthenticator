@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.ui.components.PxioGlassShieldLogo
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.SpaceGroteskFontFamily
 
@@ -86,7 +87,7 @@ fun LockScreen(
 
   val subtitleText = when {
     isSettingUpPin && firstPinDraft == null ->
-      "Este dispositivo no tiene huella o PIN del sistema configurado. Elige un PIN de 4 dígitos para proteger Pxio Autenticator."
+      "Este dispositivo no tiene huella o PIN del sistema configurado. Elige un PIN de 4 dígitos para proteger Pxio Auntenticator."
     isSettingUpPin && firstPinDraft != null ->
       "Vuelve a ingresar los 4 dígitos para confirmar."
     showPinPad ->
@@ -107,31 +108,10 @@ fun LockScreen(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
     ) {
-      Surface(
-        modifier = Modifier
-          .size(76.dp)
-          .clip(CircleShape),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
-      ) {
-        Box(
-          modifier = Modifier.background(
-            Brush.radialGradient(
-              colors = listOf(
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.05f),
-              )
-            )
-          ),
-          contentAlignment = Alignment.Center,
-        ) {
-          Icon(
-            imageVector = if (showPinPad) Icons.Filled.Pin else Icons.Filled.Lock,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(34.dp),
-          )
-        }
-      }
+      PxioGlassShieldLogo(
+        size = 86.dp,
+        cornerRadius = 26.dp,
+      )
 
       Spacer(modifier = Modifier.height(18.dp))
       Text(

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Pxio Autenticator</string>
+    <string name="app_name">Pxio Auntenticator</string>
     <string name="nav_vault">Bóveda</string>
     <string name="nav_scanner">Escanear</string>
     <string name="nav_settings">Seguridad</string>
@@ -13,7 +13,7 @@
     <string name="code_hidden_mask">••• •••</string>
     <string name="section_pinned">Fijados</string>
     <string name="section_all_accounts">Todas las cuentas</string>
-    <string name="biometric_prompt_title">Desbloquear Pxio Autenticator</string>
+    <string name="biometric_prompt_title">Desbloquear Pxio Auntenticator</string>
     <string name="biometric_prompt_subtitle">Confirma tu identidad para acceder a tus códigos TOTP</string>
     <string name="vault_locked_title">Bóveda bloqueada</string>
     <string name="vault_locked_subtitle">Usa tu huella, rostro o PIN del dispositivo para revelar tus códigos de verificación.</string>
